@@ -205,13 +205,13 @@
                 btnGrid.classList.add('bg-green-500/20', 'text-green-400', 'border-green-500');
                 btnGrid.classList.remove('text-gray-400');
             }
-            localStorage.setItem('viewMode', mode);
+            try { localStorage.setItem('viewMode', mode); } catch(e) {}
         }
 
         // Reveal real content when page fully loads
         document.addEventListener('DOMContentLoaded', function () {
             // Restore saved view mode
-            var savedView = localStorage.getItem('viewMode') || 'grid';
+            var savedView = 'grid'; try { savedView = localStorage.getItem('viewMode') || 'grid'; } catch(e) {}
             setView(savedView);
 
             var skeleton = document.getElementById('skeleton-grid');

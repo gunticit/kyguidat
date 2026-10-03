@@ -80,6 +80,12 @@
     <meta name="apple-mobile-web-app-title" content="Khodat">
     <link rel="apple-touch-icon" href="/images/icons/icon-192x192.png">
 
+    <!-- Suppress uncaught JS errors (In-App browsers: Zalo, Facebook, etc.) -->
+    <script>
+        window.onerror = function() { return true; };
+        window.addEventListener('unhandledrejection', function(e) { e.preventDefault(); });
+    </script>
+
     <!-- Theme Detection (runs before render to prevent flash) -->
     <script>
         // Safe fallback for In-App browsers (e.g. Zalo WebView)
