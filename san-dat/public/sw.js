@@ -1,4 +1,4 @@
-const CACHE_NAME = 'khodat-v2';
+const CACHE_NAME = 'khodat-v3';
 const OFFLINE_URL = '/offline.html';
 
 // Assets to cache on install

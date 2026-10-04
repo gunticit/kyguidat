@@ -89,7 +89,16 @@
     <!-- Theme Detection (runs before render to prevent flash) -->
     <script>
         // Safe fallback for In-App browsers (e.g. Zalo WebView)
-        window.zaloJSV2 = window.zaloJSV2 || {};
+        if (typeof window.zaloJSV2 === 'undefined') {
+            try {
+                window.zaloJSV2 = new Proxy(function() {}, {
+                    get: function() { return function() {}; },
+                    apply: function() { return {}; }
+                });
+            } catch(e) {
+                window.zaloJSV2 = {};
+            }
+        }
         (function () {
             var saved = null;
             try { saved = localStorage.getItem('theme'); } catch(e) {}
