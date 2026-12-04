@@ -46,21 +46,11 @@ class ConsignmentService
     }
 
     /**
-     * Check if user can create a new post (free or package)
-     * Returns: ['allowed' => bool, 'source' => 'free'|'package'|null, 'remaining' => int]
+     * Check if user can create a new post (requires active paid package)
+     * Returns: ['allowed' => bool, 'source' => 'package'|null, 'remaining' => int]
      */
     public function checkPostingQuota(User $user): array
     {
-        // 1. Check free posts
-        if ($user->free_posts_remaining > 0) {
-            return [
-                'allowed' => true,
-                'source' => 'free',
-                'remaining' => $user->free_posts_remaining,
-            ];
-        }
-
-        // 2. Check active package
         $activePackage = $user->userPackages()
             ->with('postingPackage')
             ->active()
@@ -87,8 +77,6 @@ class ConsignmentService
      */
     public function getPostingQuota(User $user): array
     {
-        $freePosts = $user->free_posts_remaining;
-
         $activePackage = $user->userPackages()
             ->with('postingPackage')
             ->active()
@@ -109,12 +97,13 @@ class ConsignmentService
         }
 
         $totalConsignments = $user->consignments()->count();
+        $numericPackagePosts = is_numeric($packagePosts) ? (int) $packagePosts : 0;
 
         return [
-            'free_posts_remaining' => $freePosts,
-            'package_posts_remaining' => is_numeric($packagePosts) ? $packagePosts : 0,
-            'total_remaining' => $freePosts + (is_numeric($packagePosts) ? $packagePosts : 0),
-            'can_post' => $freePosts > 0 || ($activePackage && $activePackage->canCreatePost()),
+            'free_posts_remaining' => 0,
+            'package_posts_remaining' => $numericPackagePosts,
+            'total_remaining' => $numericPackagePosts,
+            'can_post' => (bool) ($activePackage && $activePackage->canCreatePost()),
             'active_package' => $packageInfo,
             'total_consignments' => $totalConsignments,
         ];
@@ -129,7 +118,7 @@ class ConsignmentService
         $quota = $this->checkPostingQuota($user);
 
         if (!$quota['allowed']) {
-            throw new \Exception('Bạn đã hết lượt đăng bài. Vui lòng mua gói để tiếp tục đăng.');
+            throw new \Exception('Bạn chưa có gói đăng bài hoặc đã hết lượt đăng. Vui lòng mua gói để tiếp tục đăng.');
         }
 
         $images = $data['images'] ?? [];
@@ -187,10 +176,8 @@ class ConsignmentService
             'status' => Consignment::STATUS_PENDING,
         ]);
 
-        // Deduct from quota
-        if ($quota['source'] === 'free') {
-            $user->decrement('free_posts_remaining');
-        } elseif ($quota['source'] === 'package') {
+        // Deduct from package quota
+        if ($quota['source'] === 'package') {
             $activePackage = $user->userPackages()
                 ->with('postingPackage')
                 ->active()
@@ -451,10 +438,7 @@ class ConsignmentService
             $note = $isAdmin ? 'Admin xóa bài đăng' : 'Người dùng xóa bài đăng';
             $this->createHistory($consignment, 'deleted', $note, $user->id);
 
-            // Hoàn lại lượt đăng cho chủ sở hữu bài viết.
-            // Thứ tự ưu tiên khi TẠO bài: free_posts_remaining trước → package sau.
-            // Thứ tự hoàn ngược lại: hoàn về package trước (nếu có gói active còn posts_used),
-            // chỉ hoàn về free nếu không có gói active hoặc posts_used == 0.
+            // Hoàn lại lượt đăng về gói active nếu còn posts_used.
             $owner = $consignment->user;
             if ($owner) {
                 $activePackage = $owner->userPackages()
@@ -465,9 +449,6 @@ class ConsignmentService
 
                 if ($activePackage) {
                     $activePackage->decrement('posts_used');
-                } else {
-                    // Không có gói active nào còn posts_used → hoàn về free
-                    $owner->increment('free_posts_remaining');
                 }
             }
 

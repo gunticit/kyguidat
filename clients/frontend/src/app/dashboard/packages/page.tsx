@@ -51,7 +51,6 @@ export default function PackagesPage() {
     const [selectedPackage, setSelectedPackage] = useState<PostingPackage | null>(null);
     const [purchasing, setPurchasing] = useState(false);
     const [purchaseError, setPurchaseError] = useState<string | null>(null);
-    const [freePostsRemaining, setFreePostsRemaining] = useState(0);
     const [canPost, setCanPost] = useState(false);
 
     const API_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
@@ -99,7 +98,6 @@ export default function PackagesPage() {
 
                 const currentPkgData = await currentPkgRes.json();
                 if (currentPkgData.success) {
-                    setFreePostsRemaining(currentPkgData.free_posts_remaining ?? 0);
                     setCanPost(currentPkgData.can_post ?? false);
                 }
             }
@@ -173,55 +171,19 @@ export default function PackagesPage() {
                 </p>
             </div>
 
-            {/* Free Posts Quota */}
-            <div className={styles.currentPackage} style={{ borderColor: '#22c55e' }}>
-                <div className={styles.currentPackageHeader}>
-                    <h3 className={styles.currentPackageTitle}>
-                        <FiPackage /> Lượt đăng bài
-                    </h3>
-                    <span className={`${styles.currentPackageBadge}`} style={{ background: canPost ? '#22c55e' : '#ef4444' }}>
-                        {canPost ? 'Có thể đăng' : 'Hết lượt đăng'}
-                    </span>
-                </div>
-                <div className={styles.currentPackageInfo}>
-                    <div className={styles.packageInfoItem}>
-                        <div className={styles.packageInfoLabel}>Lượt miễn phí còn lại</div>
-                        <div className={styles.packageInfoValue} style={{ color: freePostsRemaining > 0 ? '#22c55e' : '#94a3b8' }}>
-                            {freePostsRemaining}/3
-                        </div>
-                    </div>
-                    <div className={styles.packageInfoItem}>
-                        <div className={styles.packageInfoLabel}>Gói đang dùng</div>
-                        <div className={styles.packageInfoValue}>
-                            {activePackage ? activePackage.package_name : 'Chưa mua gói'}
-                        </div>
-                    </div>
-                    {activePackage && (
-                        <>
-                            <div className={styles.packageInfoItem}>
-                                <div className={styles.packageInfoLabel}>Còn lại (gói)</div>
-                                <div className={styles.packageInfoValue}>{activePackage.remaining_posts} bài</div>
-                            </div>
-                            <div className={styles.packageInfoItem}>
-                                <div className={styles.packageInfoLabel}>Hết hạn</div>
-                                <div className={styles.packageInfoValue}>{activePackage.expires_at}</div>
-                            </div>
-                        </>
-                    )}
-                </div>
-                <p style={{ color: '#94a3b8', fontSize: '0.85rem', marginTop: '12px' }}>
-                    💡 Mỗi tài khoản được tặng 3 lượt đăng miễn phí. Muốn đăng thêm? Hãy mua gói bên dưới (99 bài/gói).
-                </p>
-            </div>
-
-            {/* Current Active Package */}
-            {activePackage && (
-                <div className={styles.currentPackage}>
+            {/* Current Active Package / Subscription Status */}
+            {activePackage ? (
+                <div className={styles.currentPackage} style={{ borderColor: canPost ? '#22c55e' : '#ef4444' }}>
                     <div className={styles.currentPackageHeader}>
                         <h3 className={styles.currentPackageTitle}>
                             <FiZap /> Gói đang sử dụng
                         </h3>
-                        <span className={styles.currentPackageBadge}>Đang hoạt động</span>
+                        <span
+                            className={styles.currentPackageBadge}
+                            style={{ background: canPost ? '#22c55e' : '#ef4444' }}
+                        >
+                            {canPost ? 'Đang hoạt động' : 'Hết lượt đăng'}
+                        </span>
                     </div>
                     <div className={styles.currentPackageInfo}>
                         <div className={styles.packageInfoItem}>
@@ -241,6 +203,20 @@ export default function PackagesPage() {
                             <div className={styles.packageInfoValue}>{activePackage.remaining_posts}</div>
                         </div>
                     </div>
+                </div>
+            ) : (
+                <div className={styles.currentPackage}>
+                    <div className={styles.currentPackageHeader}>
+                        <h3 className={styles.currentPackageTitle}>
+                            <FiPackage /> Trạng thái gói đăng bài
+                        </h3>
+                        <span className={styles.currentPackageBadge} style={{ background: '#ef4444' }}>
+                            Chưa có gói
+                        </span>
+                    </div>
+                    <p style={{ color: '#94a3b8', fontSize: '0.9rem', margin: 0 }}>
+                        💡 Vui lòng chọn và mua gói đăng bài bên dưới để bắt đầu đăng tin ký gửi (99 bài/gói).
+                    </p>
                 </div>
             )}
 

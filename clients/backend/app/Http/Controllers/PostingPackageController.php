@@ -223,7 +223,7 @@ class PostingPackageController extends Controller
     }
 
     /**
-     * Lấy gói active hiện tại + thông tin lượt đăng miễn phí
+     * Lấy gói active hiện tại của user
      */
     public function currentPackage(Request $request)
     {
@@ -251,8 +251,8 @@ class PostingPackageController extends Controller
         return response()->json([
             'success' => true,
             'data' => $packageData,
-            'free_posts_remaining' => $user->free_posts_remaining ?? 0,
-            'can_post' => ($user->free_posts_remaining > 0) || ($activePackage && $activePackage->canCreatePost()),
+            'free_posts_remaining' => 0,
+            'can_post' => (bool) ($activePackage && $activePackage->canCreatePost()),
         ]);
     }
 }

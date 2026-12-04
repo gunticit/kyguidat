@@ -42,6 +42,7 @@ class SocialAuthService
                     'avatar' => $socialUser->getAvatar(),
                     'email_verified_at' => now(),
                     'password' => null,
+                    'free_posts_remaining' => 0,
                 ]);
 
                 // Create wallet

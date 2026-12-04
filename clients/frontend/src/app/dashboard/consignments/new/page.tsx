@@ -270,7 +270,7 @@ export default function NewConsignmentPage() {
         } catch (error: any) {
             console.error('Create error:', error);
             if (error.response?.status === 403) {
-                setApiError(error.response.data.message || 'Bạn đã hết lượt đăng bài. Vui lòng mua gói để tiếp tục đăng.');
+                setApiError(error.response.data.message || 'Bạn chưa có gói đăng bài hoặc đã hết lượt đăng. Vui lòng mua gói để tiếp tục đăng.');
                 setIsQuotaExceeded(true);
             } else if (error.response?.data?.message) {
                 setApiError(error.response.data.message);
