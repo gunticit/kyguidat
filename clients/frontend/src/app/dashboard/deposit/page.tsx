@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { FiCreditCard, FiSmartphone, FiDollarSign, FiCopy, FiCheck, FiRefreshCw, FiPhone } from 'react-icons/fi';
 import { paymentApi, userApi } from '@/lib/api';
+import WalletLedgerCard from '@/components/WalletLedgerCard';
 import styles from './deposit.module.css';
 
 interface Payment {
@@ -43,6 +44,7 @@ const getMethodLabel = (method: string) => {
         momo: 'Momo',
         sepay: 'QR Tự động',
         bank_transfer: 'Chuyển khoản',
+        admin_manual: 'Admin cộng tiền',
     };
     return methodMap[method] || method;
 };
@@ -488,6 +490,7 @@ export default function DepositPage() {
                             )}
                         </div>
                     </div>
+                    <WalletLedgerCard />
                 </div>
             </div>
 

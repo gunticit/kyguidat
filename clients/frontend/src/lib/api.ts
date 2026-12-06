@@ -142,6 +142,11 @@ export const paymentApi = {
         api.get('/payments/bank-info'),
 };
 
+export const walletApi = {
+    getTransactions: (params?: { type?: string; page?: number; per_page?: number }) =>
+        api.get('/wallet/transactions', { params }),
+};
+
 // Support APIs
 export const supportApi = {
     getList: (params?: { status?: string; category?: string; page?: number }) =>

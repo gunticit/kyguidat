@@ -61,8 +61,11 @@
                   <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tên</th>
                   <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
                   <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Số điện thoại</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Số dư ví</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Gói hiện tại</th>
                   <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Số ký gửi</th>
                   <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ngày đăng ký</th>
+                  <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Thao tác</th>
                 </tr>
               </thead>
               <tbody class="bg-white divide-y divide-gray-200">
@@ -78,6 +81,15 @@
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ customer.email }}</td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ customer.phone || '-' }}</td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-green-700">
+                    {{ formatCurrency(customer.wallet?.balance || 0) }}
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-xs">
+                    <span v-if="customer.user_packages?.length" class="px-2 py-1 bg-indigo-100 text-indigo-800 rounded-full font-medium">
+                      {{ customer.user_packages[0].posting_package?.name || 'Đang dùng' }}
+                    </span>
+                    <span v-else class="text-gray-400">Chưa có</span>
+                  </td>
                   <td class="px-6 py-4 whitespace-nowrap">
                     <span :class="customer.consignments_count > 0 ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'" class="px-2 py-1 rounded-full text-xs font-medium">
                       {{ customer.consignments_count || 0 }}
@@ -86,9 +98,13 @@
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {{ new Date(customer.created_at).toLocaleDateString('vi-VN') }}
                   </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-right text-xs space-x-2">
+                    <button @click="openTopup(customer)" class="px-2.5 py-1 bg-green-600 text-white rounded hover:bg-green-700">+ Cộng tiền</button>
+                    <button @click="openDetail(customer)" class="px-2.5 py-1 border border-gray-300 rounded hover:bg-gray-100">Chi tiết</button>
+                  </td>
                 </tr>
                 <tr v-if="customers.length === 0">
-                  <td colspan="6" class="px-6 py-12 text-center text-gray-400">
+                  <td colspan="9" class="px-6 py-12 text-center text-gray-400">
                     Không tìm thấy khách hàng nào
                   </td>
                 </tr>
@@ -114,6 +130,11 @@
         </div>
       </main>
     </div>
+
+    <CustomerTopupModal :open="topupModal.open" :customer="topupModal.customer"
+                        @close="topupModal.open = false" @success="onFinanceUpdated" />
+    <CustomerDetailModal ref="detailModalRef" :open="detailModal.open" :customer-id="detailModal.customerId"
+                         @close="detailModal.open = false" @open-topup="openTopup" @updated="fetchCustomers" />
   </div>
 </template>
 
@@ -122,12 +143,25 @@ import { ref, computed, onMounted } from 'vue'
 import { adminApi } from '@/services/api'
 import Sidebar from '@/components/layout/Sidebar.vue'
 import Header from '@/components/layout/Header.vue'
+import CustomerTopupModal from '@/components/customers/CustomerTopupModal.vue'
+import CustomerDetailModal from '@/components/customers/CustomerDetailModal.vue'
 
 const customers = ref([])
 const loading = ref(false)
 const error = ref('')
 const searchQuery = ref('')
 const meta = ref({ current_page: 1, last_page: 1, total: 0 })
+const topupModal = ref({ open: false, customer: null })
+const detailModal = ref({ open: false, customerId: null })
+const detailModalRef = ref(null)
+
+const formatCurrency = (v) => new Intl.NumberFormat('vi-VN').format(Number(v || 0)) + ' đ'
+const openTopup = (c) => { topupModal.value = { open: true, customer: c } }
+const openDetail = (c) => { detailModal.value = { open: true, customerId: c.id } }
+const onFinanceUpdated = () => {
+  fetchCustomers()
+  if (detailModal.value.open) detailModalRef.value?.reload()
+}
 
 let searchTimeout = null
 

@@ -4,13 +4,29 @@
     <div class="flex-1 overflow-auto">
       <Header @toggle-sidebar="$refs.sidebar?.open()" />
       <main class="p-3 sm:p-6">
-        <div class="flex justify-between items-center mb-6">
+        <div class="flex justify-between items-center mb-4">
           <h1 class="text-2xl font-bold">Quản lý Gói đăng bài</h1>
-          <button @click="openCreate" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition flex items-center gap-2">
+          <button v-if="activeTab === 'catalog'" @click="openCreate" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition flex items-center gap-2">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
             Tạo gói mới
           </button>
         </div>
+
+        <div class="border-b border-gray-200 mb-6 flex gap-6">
+          <button @click="activeTab = 'catalog'"
+                  :class="['pb-3 text-sm font-medium border-b-2 transition',
+                    activeTab === 'catalog' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700']">
+            Danh mục gói mẫu
+          </button>
+          <button @click="activeTab = 'subscriptions'"
+                  :class="['pb-3 text-sm font-medium border-b-2 transition',
+                    activeTab === 'subscriptions' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700']">
+            Gói khách hàng đã đăng ký
+          </button>
+        </div>
+
+        <UserPackagesTab v-if="activeTab === 'subscriptions'" />
+        <div v-else>
 
         <!-- Filters -->
         <div class="bg-white rounded-lg shadow-md p-4 mb-6 flex gap-4 items-center">
@@ -192,6 +208,7 @@
             </div>
           </div>
         </div>
+        </div>
       </main>
     </div>
   </div>
@@ -201,8 +218,10 @@
 import { ref, computed, onMounted } from 'vue'
 import Sidebar from '@/components/layout/Sidebar.vue'
 import Header from '@/components/layout/Header.vue'
+import UserPackagesTab from '@/components/packages/UserPackagesTab.vue'
 import { adminApi } from '@/services/api'
 
+const activeTab = ref('catalog')
 const packages = ref([])
 const loading = ref(false)
 const search = ref('')

@@ -50,8 +50,10 @@ export const adminApi = {
     updateUser: (id, data) => api.put(`/admin/users/${id}`, data),
     deleteUser: (id) => api.delete(`/admin/users/${id}`),
 
-    // Customers (frontend-registered users)
+    // Customers (frontend-registered users) & Finance
     getCustomers: (params) => api.get('/admin/customers', { params }),
+    getCustomerDetail: (id) => api.get(`/admin/customers/${id}`),
+    topupCustomer: (id, data) => api.post(`/admin/customers/${id}/topup`, data),
 
     // Roles (User Groups) - CRUD
     getRoles: (params) => api.get('/admin/roles', { params }),
@@ -79,8 +81,15 @@ export const adminApi = {
     getModeratorsLeaderboard: (params) => api.get('/admin/moderators/leaderboard', { params }),
     getModeratorsList: () => api.get('/admin/moderators/list'),
 
-    // Transactions
+    // Payments & Wallet Transactions
+    getPayments: (params) => api.get('/admin/payments', { params }),
+    approvePayment: (id, data = {}) => api.post(`/admin/payments/${id}/approve`, data),
+    rejectPayment: (id, data) => api.post(`/admin/payments/${id}/reject`, data),
     getTransactions: (params) => api.get('/admin/transactions', { params }),
+
+    // Customer Subscriptions (user_packages)
+    getUserPackages: (params) => api.get('/admin/user-packages', { params }),
+    cancelUserPackage: (id, data) => api.post(`/admin/user-packages/${id}/cancel`, data),
 
     // Support Tickets
     getSupportTickets: (params) => api.get('/admin/supports', { params }),

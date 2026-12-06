@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\Payment;
 use App\Models\Wallet;
 use App\Models\WalletTransaction;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -77,35 +78,60 @@ class PaymentService
     }
 
     /**
-     * Process successful payment
+     * Process successful payment atomically (idempotent via row lock).
      */
-    public function processSuccessfulPayment(Payment $payment): void
+    public function processSuccessfulPayment(Payment $payment, ?User $admin = null, ?string $adminNote = null): Payment
     {
-        $payment->update([
-            'status' => Payment::STATUS_COMPLETED,
-            'paid_at' => now(),
-        ]);
+        return DB::transaction(function () use ($payment, $admin, $adminNote) {
+            /** @var Payment $lockedPayment */
+            $lockedPayment = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
 
-        // Add money to wallet
-        $wallet = Wallet::firstOrCreate(
-            ['user_id' => $payment->user_id],
-            ['balance' => 0, 'frozen_balance' => 0]
-        );
+            if ($lockedPayment->status === Payment::STATUS_COMPLETED) {
+                return $lockedPayment;
+            }
 
-        $balanceBefore = $wallet->balance;
-        $wallet->increment('balance', $payment->net_amount);
+            $lockedPayment->update([
+                'status' => Payment::STATUS_COMPLETED,
+                'paid_at' => now(),
+                'processed_by' => $admin?->id ?? $lockedPayment->processed_by,
+                'processed_at' => $admin ? now() : $lockedPayment->processed_at,
+                'admin_note' => $adminNote ?? $lockedPayment->admin_note,
+            ]);
 
-        // Create wallet transaction
-        WalletTransaction::create([
-            'wallet_id' => $wallet->id,
-            'type' => WalletTransaction::TYPE_DEPOSIT,
-            'amount' => $payment->net_amount,
-            'balance_before' => $balanceBefore,
-            'balance_after' => $wallet->balance,
-            'description' => 'Nạp tiền qua ' . strtoupper($payment->method),
-            'reference_type' => 'payment',
-            'reference_id' => $payment->id,
-        ]);
+            $wallet = Wallet::firstOrCreate(
+                ['user_id' => $lockedPayment->user_id],
+                ['balance' => 0, 'frozen_balance' => 0]
+            );
+            /** @var Wallet $lockedWallet */
+            $lockedWallet = Wallet::whereKey($wallet->id)->lockForUpdate()->firstOrFail();
+
+            $balanceBefore = (float) $lockedWallet->balance;
+            $lockedWallet->increment('balance', $lockedPayment->net_amount);
+            $lockedWallet->refresh();
+
+            $description = $admin
+                ? 'Admin duyệt nạp tiền (' . strtoupper($lockedPayment->method) . ') - ' . $lockedPayment->transaction_id
+                : 'Nạp tiền qua ' . strtoupper($lockedPayment->method);
+
+            WalletTransaction::create([
+                'wallet_id' => $lockedWallet->id,
+                'type' => WalletTransaction::TYPE_DEPOSIT,
+                'amount' => $lockedPayment->net_amount,
+                'balance_before' => $balanceBefore,
+                'balance_after' => $lockedWallet->balance,
+                'description' => $description,
+                'reference_type' => 'payment',
+                'reference_id' => $lockedPayment->id,
+                'admin_id' => $admin?->id,
+                'note' => $adminNote,
+                'metadata' => [
+                    'transaction_id' => $lockedPayment->transaction_id,
+                    'method' => $lockedPayment->method,
+                ],
+            ]);
+
+            return $lockedPayment->fresh(['user', 'processedBy']);
+        });
     }
 
     /**

@@ -21,6 +21,9 @@ class Payment extends Model
         'gateway_response',
         'paid_at',
         'expired_at',
+        'processed_by',
+        'processed_at',
+        'admin_note',
     ];
 
     protected $casts = [
@@ -30,12 +33,14 @@ class Payment extends Model
         'gateway_response' => 'array',
         'paid_at' => 'datetime',
         'expired_at' => 'datetime',
+        'processed_at' => 'datetime',
     ];
 
     const METHOD_VNPAY = 'vnpay';
     const METHOD_MOMO = 'momo';
     const METHOD_BANK_TRANSFER = 'bank_transfer';
     const METHOD_SEPAY = 'sepay';
+    const METHOD_ADMIN_MANUAL = 'admin_manual';
 
     const STATUS_PENDING = 'pending';
     const STATUS_PROCESSING = 'processing';
@@ -50,5 +55,13 @@ class Payment extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Get admin who processed/reviewed the payment
+     */
+    public function processedBy()
+    {
+        return $this->belongsTo(User::class, 'processed_by');
     }
 }

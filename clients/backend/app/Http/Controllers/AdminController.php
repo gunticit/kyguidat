@@ -186,8 +186,16 @@ class AdminController extends Controller
 
         $query = User::whereDoesntHave('roles', function ($q) {
             $q->whereIn('name', ['admin', 'moderator', 'publisher']);
-        })->with('consignments:id,user_id,title,status')
-            ->withCount('consignments');
+        })->with([
+            'consignments:id,user_id,title,status',
+            'wallet:id,user_id,balance',
+            'userPackages' => function ($q) {
+                $q->where('status', 'active')
+                    ->where('payment_status', 'paid')
+                    ->where('expires_at', '>', now())
+                    ->with('postingPackage:id,name');
+            },
+        ])->withCount('consignments');
 
         // Search
         if ($request->has('search') && !empty($request->search)) {

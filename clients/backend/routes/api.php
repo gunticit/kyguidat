@@ -14,11 +14,14 @@ use App\Http\Controllers\Api\SepayController;
 use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\AdministrativeDivisionController;
+use App\Http\Controllers\Admin\AdminFinanceController;
+use App\Http\Controllers\Admin\AdminUserPackageController;
 use App\Http\Controllers\PostingPackageController;
 use App\Http\Controllers\UploadController;
 use App\Http\Controllers\IpnConfigController;
 use App\Http\Controllers\IpnHandlerController;
 use App\Http\Controllers\ChatbotController;
+use App\Http\Controllers\WalletController;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request as HttpRequest;
 
@@ -172,12 +175,13 @@ Route::middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
         ->where(['consignment' => '[0-9]+']);
     Route::get('/posting-quota', [ConsignmentController::class, 'postingQuota']);
 
-    // Payments (Nạp tiền)
+    // Payments (Nạp tiền) & Wallet Ledger
     Route::get('/payments', [PaymentController::class, 'index']);
     Route::get('/payments/{id}', [PaymentController::class, 'show']);
     Route::post('/payments/vnpay/create', [PaymentController::class, 'createVnpay']);
     Route::post('/payments/momo/create', [PaymentController::class, 'createMomo']);
     Route::post('/payments/bank-transfer/create', [PaymentController::class, 'createBankTransfer']);
+    Route::get('/wallet/transactions', [WalletController::class, 'transactions']);
 
     // Support (Hỗ trợ)
     Route::apiResource('/supports', SupportController::class);
@@ -273,8 +277,10 @@ Route::middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
             Route::put('/users/{id}', [App\Http\Controllers\AdminController::class, 'updateUser']);
             Route::delete('/users/{id}', [App\Http\Controllers\AdminController::class, 'destroyUser']);
 
-            // Customers (frontend-registered users)
+            // Customers (frontend-registered users) & Finance
             Route::get('/customers', [App\Http\Controllers\AdminController::class, 'customers']);
+            Route::get('/customers/{id}', [AdminFinanceController::class, 'customerDetail']);
+            Route::post('/customers/{id}/topup', [AdminFinanceController::class, 'topupCustomer']);
 
             // Support Tickets - Admin Management
             Route::get('/supports', [App\Http\Controllers\AdminController::class, 'supportTickets']);
@@ -283,7 +289,11 @@ Route::middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
             Route::put('/supports/{id}/status', [App\Http\Controllers\AdminController::class, 'updateTicketStatus']);
             Route::post('/supports/{id}/close', [App\Http\Controllers\AdminController::class, 'closeSupportTicket']);
 
-            Route::get('/transactions', [App\Http\Controllers\AdminController::class, 'transactions']);
+            // Payments & Wallet Transactions Ledger
+            Route::get('/payments', [AdminFinanceController::class, 'payments']);
+            Route::post('/payments/{id}/approve', [AdminFinanceController::class, 'approvePayment']);
+            Route::post('/payments/{id}/reject', [AdminFinanceController::class, 'rejectPayment']);
+            Route::get('/transactions', [AdminFinanceController::class, 'transactions']);
 
             // Articles
             Route::get('/articles', [ArticleController::class, 'index']);
@@ -309,12 +319,14 @@ Route::middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
             Route::put('/wards/{id}', [AdministrativeDivisionController::class, 'wardUpdate']);
             Route::delete('/wards/{id}', [AdministrativeDivisionController::class, 'wardDestroy']);
 
-            // Posting Packages — CRUD
+            // Posting Packages — CRUD & Customer Subscriptions
             Route::get('/posting-packages', [App\Http\Controllers\AdminController::class, 'postingPackages']);
             Route::get('/posting-packages/{id}', [App\Http\Controllers\AdminController::class, 'showPostingPackage']);
             Route::post('/posting-packages', [App\Http\Controllers\AdminController::class, 'storePostingPackage']);
             Route::put('/posting-packages/{id}', [App\Http\Controllers\AdminController::class, 'updatePostingPackage']);
             Route::delete('/posting-packages/{id}', [App\Http\Controllers\AdminController::class, 'destroyPostingPackage']);
+            Route::get('/user-packages', [AdminUserPackageController::class, 'index']);
+            Route::post('/user-packages/{id}/cancel', [AdminUserPackageController::class, 'cancel']);
         }); // end admin-only group
     }); // end /admin prefix
 }); // end auth:sanctum group

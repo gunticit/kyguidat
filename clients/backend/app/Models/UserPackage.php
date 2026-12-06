@@ -23,6 +23,11 @@ class UserPackage extends Model
         'payment_status',
         'payment_method',
         'transaction_id',
+        'cancelled_by',
+        'cancelled_at',
+        'cancel_reason',
+        'refund_mode',
+        'refund_amount',
     ];
 
     protected function casts(): array
@@ -31,6 +36,8 @@ class UserPackage extends Model
             'amount_paid' => 'decimal:0',
             'started_at' => 'datetime',
             'expires_at' => 'datetime',
+            'cancelled_at' => 'datetime',
+            'refund_amount' => 'decimal:0',
         ];
     }
 
@@ -48,6 +55,14 @@ class UserPackage extends Model
     public function postingPackage()
     {
         return $this->belongsTo(PostingPackage::class);
+    }
+
+    /**
+     * Get admin who cancelled the package
+     */
+    public function cancelledBy()
+    {
+        return $this->belongsTo(User::class, 'cancelled_by');
     }
 
     /**

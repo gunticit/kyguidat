@@ -146,13 +146,14 @@ func main() {
 		userProxy.GET("/my-packages", proxyHandler.ProxyRequest)
 		userProxy.GET("/my-packages/current", proxyHandler.ProxyRequest)
 
-		// Payments
+		// Payments & Wallet Ledger
 		userProxy.GET("/payments", proxyHandler.ProxyRequest)
 		userProxy.GET("/payments/:id", proxyHandler.ProxyRequest)
 		userProxy.POST("/payments/vnpay/create", proxyHandler.ProxyRequest)
 		userProxy.POST("/payments/momo/create", proxyHandler.ProxyRequest)
 		userProxy.POST("/payments/bank-transfer/create", proxyHandler.ProxyRequest)
 		userProxy.GET("/payments/bank-info", proxyHandler.ProxyRequest)
+		userProxy.GET("/wallet/transactions", proxyHandler.ProxyRequest)
 
 		// Support tickets
 		userProxy.GET("/supports", proxyHandler.ProxyRequest)
@@ -180,6 +181,8 @@ func main() {
 		admin.PUT("/users/:id", proxyHandler.ProxyRequest)
 		admin.DELETE("/users/:id", proxyHandler.ProxyRequest)
 		admin.GET("/customers", proxyHandler.ProxyRequest)
+		admin.GET("/customers/:id", proxyHandler.ProxyRequest)
+		admin.POST("/customers/:id/topup", proxyHandler.ProxyRequest)
 
 		// Consignments - CRUD
 		admin.GET("/consignments", proxyHandler.ProxyRequest)
@@ -209,6 +212,9 @@ func main() {
 		admin.PUT("/supports/:id/status", proxyHandler.ProxyRequest)
 		admin.POST("/supports/:id/close", proxyHandler.ProxyRequest)
 
+		admin.GET("/payments", proxyHandler.ProxyRequest)
+		admin.POST("/payments/:id/approve", proxyHandler.ProxyRequest)
+		admin.POST("/payments/:id/reject", proxyHandler.ProxyRequest)
 		admin.GET("/transactions", proxyHandler.ProxyRequest)
 
 		// Articles
@@ -238,12 +244,14 @@ func main() {
 		admin.PUT("/wards/:id", proxyHandler.ProxyRequest)
 		admin.DELETE("/wards/:id", proxyHandler.ProxyRequest)
 
-		// Posting Packages — CRUD
+		// Posting Packages — CRUD & Customer Subscriptions
 		admin.GET("/posting-packages", proxyHandler.ProxyRequest)
 		admin.GET("/posting-packages/:id", proxyHandler.ProxyRequest)
 		admin.POST("/posting-packages", proxyHandler.ProxyRequest)
 		admin.PUT("/posting-packages/:id", proxyHandler.ProxyRequest)
 		admin.DELETE("/posting-packages/:id", proxyHandler.ProxyRequest)
+		admin.GET("/user-packages", proxyHandler.ProxyRequest)
+		admin.POST("/user-packages/:id/cancel", proxyHandler.ProxyRequest)
 
 		// Reports (handled directly by Go, not proxied)
 		admin.GET("/reports/overview", reportHandler.Overview)
