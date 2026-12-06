@@ -143,12 +143,13 @@ export default function PackagesPage() {
         }
     };
 
-    const formatPrice = (amount: number): string => {
-        return new Intl.NumberFormat('vi-VN').format(amount) + ' đ';
+    const formatPrice = (amount: number | string): string => {
+        return new Intl.NumberFormat('vi-VN').format(Number(amount || 0)) + ' đ';
     };
 
-    const canAfford = (price: number): boolean => {
-        return wallet ? wallet.balance >= price : false;
+    const canAfford = (price: number | string): boolean => {
+        if (!wallet) return false;
+        return Number(wallet.balance) >= Number(price);
     };
 
     if (loading) {
@@ -316,7 +317,9 @@ export default function PackagesPage() {
                                                         ? 'Đang hoạt động'
                                                         : pkg.status === 'expired'
                                                             ? 'Đã hết hạn'
-                                                            : 'Đang chờ'}
+                                                            : pkg.status === 'cancelled'
+                                                                ? 'Đã hủy'
+                                                                : 'Đang chờ'}
                                                 </span>
                                             </td>
                                         </tr>

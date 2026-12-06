@@ -26,8 +26,8 @@ class PostingPackageController extends Controller
                     'slug' => $package->slug,
                     'description' => $package->description,
                     'duration_months' => $package->duration_months,
-                    'price' => $package->price,
-                    'original_price' => $package->original_price,
+                    'price' => (float) $package->price,
+                    'original_price' => $package->original_price !== null ? (float) $package->original_price : null,
                     'formatted_price' => $package->formatted_price,
                     'formatted_original_price' => $package->formatted_original_price,
                     'discount_percentage' => $package->discount_percentage,
@@ -60,8 +60,8 @@ class PostingPackageController extends Controller
                 'slug' => $package->slug,
                 'description' => $package->description,
                 'duration_months' => $package->duration_months,
-                'price' => $package->price,
-                'original_price' => $package->original_price,
+                'price' => (float) $package->price,
+                'original_price' => $package->original_price !== null ? (float) $package->original_price : null,
                 'formatted_price' => $package->formatted_price,
                 'formatted_original_price' => $package->formatted_original_price,
                 'discount_percentage' => $package->discount_percentage,
@@ -87,28 +87,40 @@ class PostingPackageController extends Controller
         $package = PostingPackage::active()->findOrFail($request->package_id);
         $wallet = $user->wallet;
 
-        if (!$wallet || $wallet->balance < $package->price) {
+        if (!$wallet || (float) $wallet->balance < (float) $package->price) {
             return response()->json([
                 'success' => false,
                 'message' => 'Số dư ví không đủ để mua gói này',
-                'required_amount' => $package->price,
-                'current_balance' => $wallet ? $wallet->balance : 0,
+                'required_amount' => (float) $package->price,
+                'current_balance' => $wallet ? (float) $wallet->balance : 0,
             ], 400);
         }
 
         try {
             DB::beginTransaction();
 
-            // Trừ tiền trong ví
-            $wallet->decrement('balance', $package->price);
+            $lockedWallet = \App\Models\Wallet::whereKey($wallet->id)->lockForUpdate()->firstOrFail();
+            if ((float) $lockedWallet->balance < (float) $package->price) {
+                DB::rollBack();
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Số dư ví không đủ để mua gói này',
+                    'required_amount' => (float) $package->price,
+                    'current_balance' => (float) $lockedWallet->balance,
+                ], 400);
+            }
+
+            $balanceBefore = (float) $lockedWallet->balance;
+            $lockedWallet->decrement('balance', $package->price);
+            $lockedWallet->refresh();
 
             // Tạo giao dịch ví
             WalletTransaction::create([
-                'wallet_id' => $wallet->id,
+                'wallet_id' => $lockedWallet->id,
                 'type' => 'purchase',
-                'amount' => -$package->price,
-                'balance_before' => $wallet->balance + $package->price,
-                'balance_after' => $wallet->balance,
+                'amount' => -(float) $package->price,
+                'balance_before' => $balanceBefore,
+                'balance_after' => $lockedWallet->balance,
                 'description' => "Mua {$package->name}",
                 'reference_type' => 'user_package',
             ]);
@@ -169,7 +181,7 @@ class PostingPackageController extends Controller
                 'message' => 'Mua gói thành công',
                 'data' => [
                     'user_package' => $userPackage->load('postingPackage'),
-                    'wallet_balance' => $wallet->balance,
+                    'wallet_balance' => (float) $lockedWallet->balance,
                 ],
             ]);
         } catch (\Exception $e) {
