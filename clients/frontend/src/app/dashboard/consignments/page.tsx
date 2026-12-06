@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { FiPlus, FiSearch, FiFilter, FiEye, FiEdit, FiTrash2, FiX, FiRefreshCw, FiDollarSign, FiClock, FiLock, FiCheck, FiXCircle } from 'react-icons/fi';
 import { consignmentApi, adminConsignmentApi, postingPackageApi } from '@/lib/api';
 import { formatCurrency } from '@/lib/formatCurrency';
+import { showPopup, showConfirm } from '@/lib/popup';
 import styles from './consignments.module.css';
 
 interface Consignment {
@@ -203,7 +204,7 @@ export default function ConsignmentsPage() {
             loadConsignments();
         } catch (error) {
             console.error('Error deleting consignment:', error);
-            alert('Không thể xóa ký gửi này');
+            showPopup({ type: 'error', message: 'Không thể xóa ký gửi này' });
         } finally {
             setDeleting(false);
         }
@@ -216,11 +217,11 @@ export default function ConsignmentsPage() {
             if (response.data.success) {
                 loadConsignments();
             } else {
-                alert(response.data.message || 'Không thể mở lại');
+                showPopup({ type: 'error', message: response.data.message || 'Không thể mở lại' });
             }
         } catch (error) {
             console.error('Error reactivating:', error);
-            alert('Có lỗi xảy ra khi mở lại sản phẩm');
+            showPopup({ type: 'error', message: 'Có lỗi xảy ra khi mở lại sản phẩm' });
         } finally {
             setReactivating(null);
         }
@@ -236,11 +237,11 @@ export default function ConsignmentsPage() {
                 setNewPrice('');
                 loadConsignments();
             } else {
-                alert(response.data.message || 'Không thể cập nhật giá');
+                showPopup({ type: 'error', message: response.data.message || 'Không thể cập nhật giá' });
             }
         } catch (error) {
             console.error('Error updating price:', error);
-            alert('Có lỗi xảy ra khi cập nhật giá');
+            showPopup({ type: 'error', message: 'Có lỗi xảy ra khi cập nhật giá' });
         } finally {
             setUpdatingPrice(false);
         }
@@ -253,18 +254,18 @@ export default function ConsignmentsPage() {
 
     // Staff actions: approve & reject
     const handleApprove = async (id: number) => {
-        if (!confirm('Xác nhận duyệt bài đăng này?')) return;
+        if (!(await showConfirm({ title: 'Duyệt bài đăng', message: 'Xác nhận duyệt bài đăng này?', type: 'info', confirmText: 'Duyệt bài' }))) return;
         try {
             setApproving(id);
             const res = await adminConsignmentApi.approve(id);
             if (res.data.success) {
                 loadConsignments();
             } else {
-                alert(res.data.message || 'Không thể duyệt');
+                showPopup({ type: 'error', message: res.data.message || 'Không thể duyệt' });
             }
         } catch (error) {
             console.error('Approve error:', error);
-            alert('Có lỗi xảy ra khi duyệt bài');
+            showPopup({ type: 'error', message: 'Có lỗi xảy ra khi duyệt bài' });
         } finally {
             setApproving(null);
         }
@@ -280,29 +281,29 @@ export default function ConsignmentsPage() {
                 setRejectReason('');
                 loadConsignments();
             } else {
-                alert(res.data.message || 'Không thể từ chối');
+                showPopup({ type: 'error', message: res.data.message || 'Không thể từ chối' });
             }
         } catch (error) {
             console.error('Reject error:', error);
-            alert('Có lỗi xảy ra khi từ chối bài');
+            showPopup({ type: 'error', message: 'Có lỗi xảy ra khi từ chối bài' });
         } finally {
             setRejecting(false);
         }
     };
 
     const handleStaffReactivate = async (id: number) => {
-        if (!confirm('Bật lại bài đăng này (30 ngày)?')) return;
+        if (!(await showConfirm({ title: 'Bật lại bài đăng', message: 'Bật lại bài đăng này (30 ngày)?', type: 'info', confirmText: 'Bật lại' }))) return;
         try {
             setReactivating(id);
             const res = await adminConsignmentApi.resetCountdown(id, 30);
             if (res.data.success) {
                 loadConsignments();
             } else {
-                alert(res.data.message || 'Không thể bật lại');
+                showPopup({ type: 'error', message: res.data.message || 'Không thể bật lại' });
             }
         } catch (error) {
             console.error('Reactivate error:', error);
-            alert('Có lỗi xảy ra');
+            showPopup({ type: 'error', message: 'Có lỗi xảy ra' });
         } finally {
             setReactivating(null);
         }

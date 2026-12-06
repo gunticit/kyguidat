@@ -12,6 +12,7 @@ import {
 } from 'react-icons/fi';
 import { consignmentApi } from '@/lib/api';
 import { formatCurrency } from '@/lib/formatCurrency';
+import { showPopup } from '@/lib/popup';
 import styles from './detail.module.css';
 
 interface Consignment {
@@ -232,10 +233,10 @@ export default function ConsignmentDetailPage() {
                 setPriceModal(false);
                 setNewPrice('');
             } else {
-                alert(response.data.message || 'Không thể cập nhật giá');
+                showPopup({ type: 'error', message: response.data.message || 'Không thể cập nhật giá' });
             }
         } catch {
-            alert('Có lỗi xảy ra khi cập nhật giá');
+            showPopup({ type: 'error', message: 'Có lỗi xảy ra khi cập nhật giá' });
         } finally {
             setUpdatingPrice(false);
         }
@@ -249,10 +250,10 @@ export default function ConsignmentDetailPage() {
             if (response.data.success) {
                 setConsignment(prev => prev ? { ...prev, status: 'selling', deactivated_at: undefined, auto_deactivated: false } : null);
             } else {
-                alert(response.data.message || 'Không thể bật lại');
+                showPopup({ type: 'error', message: response.data.message || 'Không thể bật lại' });
             }
         } catch {
-            alert('Có lỗi xảy ra khi bật lại bài đăng');
+            showPopup({ type: 'error', message: 'Có lỗi xảy ra khi bật lại bài đăng' });
         } finally {
             setReactivating(false);
         }

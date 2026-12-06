@@ -171,6 +171,7 @@
 import { ref, onMounted, onUnmounted, nextTick, watch, computed } from 'vue'
 import { useSupportStore } from '@/store/support'
 import { io } from 'socket.io-client'
+import { showConfirm } from '@/utils/popup'
 
 const store = useSupportStore()
 
@@ -359,7 +360,7 @@ async function changeStatus() {
 
 async function closeTicket() {
   if (!selectedTicketId.value) return
-  if (!confirm('Bạn có chắc muốn đóng ticket này?')) return
+  if (!(await showConfirm({ title: 'Đóng ticket', message: 'Bạn có chắc muốn đóng ticket này?', type: 'warning', confirmText: 'Đóng ticket' }))) return
 
   await store.closeTicket(selectedTicketId.value)
   ticketStatus.value = 'closed'

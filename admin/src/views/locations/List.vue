@@ -218,6 +218,7 @@ import { ref, computed, onMounted } from 'vue'
 import Sidebar from '@/components/layout/Sidebar.vue'
 import Header from '@/components/layout/Header.vue'
 import { adminApi } from '@/services/api'
+import { showPopup } from '@/utils/popup'
 
 const provinces = ref([])
 const wards = ref([])
@@ -357,7 +358,7 @@ async function handleProvinceImageUpload(e) {
       }
     })
   } catch (err) {
-    alert('Upload lỗi: ' + (err.response?.data?.message || err.message))
+    showPopup('Upload lỗi: ' + (err.response?.data?.message || err.message))
   } finally {
     uploading.value = false
     e.target.value = '' // reset input
@@ -386,7 +387,7 @@ async function saveProvince() {
     showProvinceModal.value = false
     await loadProvinces()
   } catch (e) {
-    alert('Lỗi: ' + (e.response?.data?.message || e.message))
+    showPopup('Lỗi: ' + (e.response?.data?.message || e.message))
   } finally {
     saving.value = false
   }
@@ -431,7 +432,7 @@ async function saveWard() {
       await loadProvinces() // refresh ward counts
     }
   } catch (e) {
-    alert('Lỗi: ' + (e.response?.data?.message || e.message))
+    showPopup('Lỗi: ' + (e.response?.data?.message || e.message))
   } finally {
     saving.value = false
   }
@@ -455,7 +456,7 @@ async function confirmDelete() {
     await deleteCallback.value()
     showDeleteConfirm.value = false
   } catch (e) {
-    alert('Lỗi: ' + (e.response?.data?.message || e.message))
+    showPopup('Lỗi: ' + (e.response?.data?.message || e.message))
   } finally {
     saving.value = false
   }

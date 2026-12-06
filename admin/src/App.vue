@@ -1,9 +1,10 @@
 <template>
   <div class="min-h-screen bg-gray-100">
     <router-view />
+    <PopupHost />
   </div>
 </template>
 
 <script setup>
-// Main App component
+import PopupHost from '@/components/ui/PopupHost.vue'
 </script>

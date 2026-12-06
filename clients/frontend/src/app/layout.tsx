@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Toaster } from 'react-hot-toast';
 import './globals.css';
 import TelegramChat from '@/components/TelegramChat';
+import PopupDialog from '@/components/ui/PopupDialog';
 
 export const metadata: Metadata = {
     title: 'Khodat - Nền tảng Ký gửi',
@@ -30,6 +31,7 @@ export default function RootLayout({
             <body className="font-body">
                 {children}
                 <TelegramChat />
+                <PopupDialog />
                 <Toaster
                     position="top-right"
                     toastOptions={{

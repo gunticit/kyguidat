@@ -154,6 +154,7 @@ import { ref, onMounted, watch, nextTick } from 'vue'
 import Sidebar from '@/components/layout/Sidebar.vue'
 import Header from '@/components/layout/Header.vue'
 import { adminApi } from '@/services/api'
+import { showPopup } from '@/utils/popup'
 import { QuillEditor } from '@vueup/vue-quill'
 import '@vueup/vue-quill/dist/vue-quill.snow.css'
 
@@ -233,12 +234,12 @@ const onEditorReady = (editorInstance) => {
           quill.setSelection(range.index + 1)
         } else {
           quill.insertText(range.index, '[Upload thất bại]', { color: 'red' })
-          alert('Upload ảnh thất bại: ' + (data.message || 'Lỗi không xác định'))
+          showPopup('Upload ảnh thất bại: ' + (data.message || 'Lỗi không xác định'))
         }
       } catch (err) {
         quill.deleteText(range.index, placeholderLength)
         quill.insertText(range.index, '[Upload lỗi]', { color: 'red' })
-        alert('Upload ảnh thất bại: ' + err.message)
+        showPopup('Upload ảnh thất bại: ' + err.message)
       }
     }
   })
@@ -419,7 +420,7 @@ const doDelete = async () => {
     showDeleteModal.value = false
     loadPages()
   } catch (e) {
-    alert('Lỗi xóa: ' + (e.response?.data?.message || e.message))
+    showPopup('Lỗi xóa: ' + (e.response?.data?.message || e.message))
   } finally {
     saving.value = false
   }

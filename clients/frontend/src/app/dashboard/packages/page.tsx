@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { FiCheck, FiClock, FiPackage, FiShoppingCart, FiZap } from 'react-icons/fi';
+import { showPopup } from '@/lib/popup';
 import styles from './packages.module.css';
 
 interface PostingPackage {
@@ -130,9 +131,15 @@ export default function PackagesPage() {
             const data = await response.json();
 
             if (data.success) {
-                alert('Mua gói thành công!');
+                const purchasedName = selectedPackage.name;
                 setSelectedPackage(null);
                 loadData(); // Reload data
+                showPopup({
+                    type: 'success',
+                    title: 'Mua gói thành công!',
+                    message: `Gói "${purchasedName}" đã được kích hoạt vào tài khoản của bạn.`,
+                    confirmText: 'Tuyệt vời',
+                });
             } else {
                 setPurchaseError(data.message || 'Có lỗi xảy ra');
             }

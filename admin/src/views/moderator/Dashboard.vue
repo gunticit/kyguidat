@@ -453,6 +453,7 @@ import Sidebar from '@/components/layout/Sidebar.vue'
 import Header from '@/components/layout/Header.vue'
 import { useAuthStore } from '@/store/auth'
 import { adminApi } from '@/services/api'
+import { showConfirm } from '@/utils/popup'
 
 const authStore = useAuthStore()
 
@@ -691,7 +692,7 @@ const saveConsignment = async () => {
 }
 
 const confirmDelete = async (item) => {
-  if (!confirm(`Bạn có chắc muốn xóa sản phẩm "${item.title}"?`)) return
+  if (!(await showConfirm({ title: 'Xóa sản phẩm', message: `Bạn có chắc muốn xóa sản phẩm "${item.title}"?`, type: 'error', confirmText: 'Xóa' }))) return
   try {
     await adminApi.deleteConsignment(item.id)
     showAlert('Đã xóa sản phẩm thành công!')

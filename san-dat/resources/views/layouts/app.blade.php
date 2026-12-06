@@ -364,6 +364,44 @@
     <!-- Telegram Chat Widget -->
     @include('components.telegram-chat')
 
+    <!-- Global UI Popup Modal -->
+    <div id="khodatPopupOverlay" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center relative">
+            <div id="khodatPopupIcon" class="w-12 h-12 rounded-full mx-auto mb-3 flex items-center justify-center bg-emerald-100 text-emerald-600">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+            </div>
+            <h3 id="khodatPopupTitle" class="text-base font-bold text-slate-900 mb-1.5">Thông báo</h3>
+            <p id="khodatPopupMsg" class="text-sm text-slate-600 mb-5"></p>
+            <button type="button" onclick="window.closeKhodatPopup()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">Đóng</button>
+        </div>
+    </div>
+    <script>
+        window.khodatPopup = function (opts) {
+            var o = typeof opts === 'string' ? { message: opts } : (opts || {});
+            var overlay = document.getElementById('khodatPopupOverlay');
+            var icon = document.getElementById('khodatPopupIcon');
+            var title = document.getElementById('khodatPopupTitle');
+            var msg = document.getElementById('khodatPopupMsg');
+            if (!overlay) return;
+            var type = o.type || 'info';
+            title.textContent = o.title || (type === 'success' ? 'Thành công' : type === 'error' ? 'Có lỗi xảy ra' : 'Thông báo');
+            msg.textContent = o.message || '';
+            icon.className = 'w-12 h-12 rounded-full mx-auto mb-3 flex items-center justify-center ' +
+                (type === 'error' ? 'bg-red-100 text-red-600' : type === 'warning' ? 'bg-amber-100 text-amber-600' : 'bg-emerald-100 text-emerald-600');
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+        };
+        window.closeKhodatPopup = function () {
+            var overlay = document.getElementById('khodatPopupOverlay');
+            if (overlay) {
+                overlay.classList.add('hidden');
+                overlay.classList.remove('flex');
+            }
+        };
+    </script>
+
     <!-- PWA Service Worker & Install Prompt -->
     <script>
         // Register service worker

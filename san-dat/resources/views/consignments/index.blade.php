@@ -231,7 +231,7 @@
 
         function requestLocation() {
             if (!navigator.geolocation) {
-                alert('Trình duyệt của bạn không hỗ trợ định vị.');
+                window.khodatPopup({ type: 'warning', title: 'Không hỗ trợ định vị', message: 'Trình duyệt của bạn không hỗ trợ định vị.' });
                 return;
             }
 
@@ -248,9 +248,9 @@
                 },
                 function (error) {
                     if (error.code === error.PERMISSION_DENIED) {
-                        alert('Bạn đã từ chối quyền truy cập vị trí. Vui lòng cho phép trong cài đặt trình duyệt.');
+                        window.khodatPopup({ type: 'warning', title: 'Quyền vị trí bị từ chối', message: 'Bạn đã từ chối quyền truy cập vị trí. Vui lòng cho phép trong cài đặt trình duyệt.' });
                     } else {
-                        alert('Không thể lấy vị trí. Vui lòng thử lại.');
+                        window.khodatPopup({ type: 'error', message: 'Không thể lấy vị trí. Vui lòng thử lại.' });
                     }
                 },
                 { enableHighAccuracy: true, timeout: 10000 }

@@ -173,6 +173,7 @@ import { useRoute } from 'vue-router'
 import Sidebar from '@/components/layout/Sidebar.vue'
 import Header from '@/components/layout/Header.vue'
 import { adminApi } from '@/services/api'
+import { showPopup } from '@/utils/popup'
 
 const route = useRoute()
 const data = ref(null)
@@ -249,7 +250,7 @@ const doApprove = async () => {
     await adminApi.approveConsignment(route.params.id)
     data.value.status = 'approved'
   } catch (e) {
-    alert('Lỗi: ' + (e.response?.data?.message || e.message))
+    showPopup('Lỗi: ' + (e.response?.data?.message || e.message))
   } finally {
     acting.value = false
   }
@@ -263,7 +264,7 @@ const doReject = async () => {
     data.value.reject_reason = rejectReason.value
     showRejectModal.value = false
   } catch (e) {
-    alert('Lỗi: ' + (e.response?.data?.message || e.message))
+    showPopup('Lỗi: ' + (e.response?.data?.message || e.message))
   } finally {
     acting.value = false
   }

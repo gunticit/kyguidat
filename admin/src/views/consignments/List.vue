@@ -614,6 +614,7 @@ import { useConsignmentStore } from '@/store/consignment'
 import { useAuthStore } from '@/store/auth'
 import Sidebar from '@/components/layout/Sidebar.vue'
 import Header from '@/components/layout/Header.vue'
+import { showPopup, showConfirm } from '@/utils/popup'
 import { QuillEditor } from '@vueup/vue-quill'
 import '@vueup/vue-quill/dist/vue-quill.snow.css'
 import { adminApi } from '@/services/api'
@@ -936,14 +937,14 @@ const setupQuillImageHandler = (editorInstance) => {
           console.log('[Quill] Image inserted:', data.data.url, data.data.width + 'x' + data.data.height)
         } else {
           quill.insertText(range.index, '[Upload thất bại]', { color: 'red' })
-          alert('Upload ảnh thất bại: ' + (data.message || 'Lỗi không xác định'))
+          showPopup('Upload ảnh thất bại: ' + (data.message || 'Lỗi không xác định'))
         }
       } catch (err) {
         // Remove placeholder on error
         quill.deleteText(range.index, placeholderLength)
         quill.insertText(range.index, '[Upload lỗi]', { color: 'red' })
         console.error('[Quill] Image upload error:', err)
-        alert('Upload ảnh thất bại: ' + err.message)
+        showPopup('Upload ảnh thất bại: ' + err.message)
       }
     }
   })
@@ -1210,11 +1211,11 @@ const handleImageUpload = async (event) => {
       form.value.featured_image = response.data.data.url
     } else {
       console.error('Upload failed:', response.data?.message)
-      alert('Upload ảnh thất bại: ' + (response.data?.message || 'Unknown error'))
+      showPopup('Upload ảnh thất bại: ' + (response.data?.message || 'Unknown error'))
     }
   } catch (err) {
     console.error('Upload error:', err)
-    alert('Upload ảnh thất bại: ' + (err.response?.data?.message || err.message))
+    showPopup('Upload ảnh thất bại: ' + (err.response?.data?.message || err.message))
   } finally {
     uploadingImage.value = false
   }
@@ -1230,7 +1231,7 @@ const handleGalleryUpload = async (event) => {
   // Limit total images to 20
   const remaining = 20 - form.value.images.length
   if (remaining <= 0) {
-    alert('Đã đạt tối đa 20 ảnh')
+    showPopup({ type: 'warning', message: 'Đã đạt tối đa 20 ảnh' })
     return
   }
   const filesToUpload = files.slice(0, remaining)
@@ -1247,11 +1248,11 @@ const handleGalleryUpload = async (event) => {
         form.value.featured_image = urls[0]
       }
     } else {
-      alert('Upload ảnh thất bại: ' + (response.data?.message || 'Unknown error'))
+      showPopup('Upload ảnh thất bại: ' + (response.data?.message || 'Unknown error'))
     }
   } catch (err) {
     console.error('Gallery upload error:', err)
-    alert('Upload ảnh thất bại: ' + (err.response?.data?.message || err.message))
+    showPopup('Upload ảnh thất bại: ' + (err.response?.data?.message || err.message))
   } finally {
     uploadingGallery.value = false
     event.target.value = '' // Reset input
@@ -1317,11 +1318,11 @@ const rotateGalleryImage = async (index) => {
         form.value.featured_image = newUrl
       }
     } else {
-      alert('Xoay ảnh thất bại: upload lỗi')
+      showPopup('Xoay ảnh thất bại: upload lỗi')
     }
   } catch (err) {
     console.error('Rotate error:', err)
-    alert('Xoay ảnh thất bại: ' + (err.message || 'Unknown error'))
+    showPopup('Xoay ảnh thất bại: ' + (err.message || 'Unknown error'))
   }
 }
 
@@ -1590,7 +1591,7 @@ const reactivateConsignment = async (id) => {
     fetchData()
   } catch (err) {
     console.error('Error reactivating:', err)
-    alert(err.response?.data?.message || 'Có lỗi xảy ra khi bật lại bài đăng')
+    showPopup(err.response?.data?.message || 'Có lỗi xảy ra khi bật lại bài đăng')
   }
 }
 
@@ -1599,16 +1600,16 @@ const confirmReset = async (item) => {
   if (input === null) return
   const days = parseInt(input, 10)
   if (!Number.isFinite(days) || days < 1 || days > 365) {
-    alert('Số ngày phải từ 1 đến 365')
+    showPopup({ type: 'warning', message: 'Số ngày phải từ 1 đến 365' })
     return
   }
-  if (!confirm(`Reset countdown ${days} ngày cho bài "${item.title}"?`)) return
+  if (!(await showConfirm({ title: 'Reset thời hạn', message: `Reset countdown ${days} ngày cho bài "${item.title}"?`, type: 'info', confirmText: 'Xác nhận' }))) return
   try {
     await adminApi.resetConsignmentCountdown(item.id, days)
     fetchData()
   } catch (err) {
     console.error('Error resetting:', err)
-    alert(err.response?.data?.message || 'Có lỗi xảy ra khi reset thời hạn')
+    showPopup(err.response?.data?.message || 'Có lỗi xảy ra khi reset thời hạn')
   }
 }
 

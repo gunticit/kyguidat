@@ -721,7 +721,7 @@
     <script>
         function copyLink() {
             navigator.clipboard.writeText(window.location.href);
-            alert('Đã sao chép link!');
+            window.khodatPopup({ type: 'success', title: 'Đã sao chép', message: 'Đã sao chép đường dẫn bài đăng vào bộ nhớ tạm.' });
         }
 
         // Lightbox
