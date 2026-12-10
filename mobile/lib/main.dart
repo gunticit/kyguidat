@@ -7,6 +7,7 @@ import 'core/theme/app_theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setSystemUIOverlayStyle(AppTheme.systemOverlayStyle);
 
   // Global error boundaries prevent uncaught framework/platform exceptions from crashing release builds.

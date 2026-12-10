@@ -13,10 +13,8 @@ class AppTheme {
   static const String fontFamily = 'BeVietnamPro';
 
   static const SystemUiOverlayStyle systemOverlayStyle = SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.dark,
     statusBarBrightness: Brightness.light,
-    systemNavigationBarColor: AppColors.surface,
     systemNavigationBarIconBrightness: Brightness.dark,
   );
 

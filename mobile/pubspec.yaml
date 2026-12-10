@@ -1,7 +1,7 @@
 name: khodat_app
 description: Kho Đất - Nền tảng ký gửi và tìm kiếm bất động sản
 publish_to: 'none'
-version: 1.0.0+3
+version: 1.0.4+4
 
 environment:
   sdk: ^3.6.0

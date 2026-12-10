@@ -70,3 +70,20 @@ android {
 flutter {
     source = "../.."
 }
+
+// Upgrade transitive Jetpack DataStore (pulled by shared_preferences_android)
+// from 1.2.0 (NDK r20) to 1.3.0 (NDK r27, 16 KB page-size compliant).
+configurations.all {
+    resolutionStrategy {
+        force(
+            "androidx.datastore:datastore:1.3.0",
+            "androidx.datastore:datastore-android:1.3.0",
+            "androidx.datastore:datastore-core:1.3.0",
+            "androidx.datastore:datastore-core-android:1.3.0",
+            "androidx.datastore:datastore-preferences:1.3.0",
+            "androidx.datastore:datastore-preferences-android:1.3.0",
+            "androidx.datastore:datastore-preferences-core:1.3.0",
+            "androidx.datastore:datastore-preferences-core-android:1.3.0",
+        )
+    }
+}
